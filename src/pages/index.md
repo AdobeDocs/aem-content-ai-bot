@@ -3,60 +3,39 @@ title: AEM Content AI Crawler
 description: Information for website owners about the Adobe AEM Content AI crawler.
 ---
 
-<Superhero slots="heading, text" />
-
 # AEM Content AI Crawler
 
 The AEM Content AI acquisition crawler collects web content that Adobe customers have configured for use with Adobe AEM Content AI. The collected content supports customer-specific content indexing, discovery, and search experiences.
 
 ## How Content AI uses your site
 
-Customers configure the public websites and paths they want Adobe Content AI to acquire. The crawler reads the configured entry points, follows allowed links and sitemaps, and refreshes content when requested by the customer.
+Customers configure the public websites and paths they want Content AI to ingest. Adobe Content AI makes that content available to the customer's search experiences, agents, and other AI-powered applications.
 
-The resulting content is processed and indexed for the customer's Content AI use. A customer configuration does not override the website owner's access policy.
+The crawler reads the configured entry points, follows allowed links and sitemaps, and refreshes the content when the customer requests an update. A customer configuration does not override the website owner's access policy.
 
 ## Recognizing the crawler
 
-The crawler's product token in `robots.txt` is:
+Use the `AdobeAEMContentAI` token in `robots.txt` rules. The crawler's User-Agent contains that same token:
 
-```text
-AdobeAEMContentAI
-```
+`AdobeAEMContentAI/1.0 (+https://developer.adobe.com/aem-content-ai/bot/)`
 
-Every direct HTTP request is intended to identify itself with the following User-Agent:
+When a browser is required, the Chromium version and platform prefix can vary while the `AdobeAEMContentAI/1.0` token and this page URL remain part of the User-Agent.
 
-```text
-AdobeAEMContentAI/1.0 (+https://developer.adobe.com/aem-content-ai/bot/)
-```
-
-When the crawler needs a browser to render a page, the browser's Chromium User-Agent prefix can vary. The `AdobeAEMContentAI/1.0` token and link to this page are retained in that User-Agent.
-
-<InlineAlert slots="text" variant="info" />
-
-The standardized User-Agent is being rolled out across Content AI acquisition paths. A User-Agent can be copied, so use Web Bot Auth when a signed request is available.
+For reliable verification, use Web Bot Auth rather than relying only on the User-Agent, which can be copied.
 
 ### Verifying requests with Web Bot Auth
 
-Crawler requests can be signed using HTTP Message Signatures and Web Bot Auth. Signed requests carry the following `Signature-Agent` value:
+The crawler signs its fetch and navigation requests using HTTP Message Signatures and Web Bot Auth. The `Signature-Agent` value is:
 
-```text
-https://content-ai-crawler.adobe.io
-```
+`https://content-ai-crawler.adobe.io`
 
-Verify the signature against Adobe's public key directory:
-
-[https://content-ai-crawler.adobe.io/.well-known/http-message-signatures-directory](https://content-ai-crawler.adobe.io/.well-known/http-message-signatures-directory)
+Verify each signature with the keys in [Adobe's public Web Bot Auth key directory](https://content-ai-crawler.adobe.io/.well-known/http-message-signatures-directory).
 
 The directory contains public verification keys only. It never contains private signing keys.
 
 ## Blocking or limiting the crawler
 
-To block the crawler from an entire host, add this rule to the host's `robots.txt`:
-
-```text
-User-agent: AdobeAEMContentAI
-Disallow: /
-```
+To block the crawler from an entire host, add `User-agent: AdobeAEMContentAI` followed by `Disallow: /` to the host's `robots.txt`.
 
 To exclude only part of a site, use a path-specific `Disallow` rule. To slow crawling, add a `Crawl-delay` value to the same group.
 
