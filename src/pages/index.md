@@ -3,65 +3,77 @@ title: AEM Content AI Crawler
 description: Information for website owners about the Adobe AEM Content AI crawler.
 ---
 
+<Superhero slots="heading, text" />
+
 # AEM Content AI Crawler
 
-The AEM Content AI acquisition crawler collects web content that Adobe customers have configured for use with Adobe AEM Content AI. The collected content is used to support customer-specific content indexing, discovery, and search experiences.
+The AEM Content AI acquisition crawler collects web content that Adobe customers have configured for use with Adobe AEM Content AI. The collected content supports customer-specific content indexing, discovery, and search experiences.
 
-The crawler respects site access controls. Verified identity does not override `robots.txt`, authentication, WAF rules, or other restrictions set by the website owner.
+## How Content AI uses your site
+
+Customers configure the public websites and paths they want Adobe Content AI to acquire. The crawler reads the configured entry points, follows allowed links and sitemaps, and refreshes content when requested by the customer.
+
+The resulting content is processed and indexed for the customer's Content AI use. A customer configuration does not override the website owner's access policy.
 
 ## Recognizing the crawler
 
-The crawler's `robots.txt` token is `AdobeAEMContentAI`.
+The crawler's product token in `robots.txt` is:
 
-Direct HTTP requests use:
+```text
+AdobeAEMContentAI
+```
+
+Every direct HTTP request is intended to identify itself with the following User-Agent:
 
 ```text
 AdobeAEMContentAI/1.0 (+https://developer.adobe.com/aem-content-ai/bot/)
 ```
 
-For pages that require a browser, the same crawler token is included in the Chromium User-Agent:
+When the crawler needs a browser to render a page, the browser's Chromium User-Agent prefix can vary. The `AdobeAEMContentAI/1.0` token and link to this page are retained in that User-Agent.
 
-```text
-Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 AdobeAEMContentAI/1.0 (+https://developer.adobe.com/aem-content-ai/bot/)
-```
+<InlineAlert slots="text" variant="info" />
 
-> The standardized User-Agent is being rolled out across Content AI acquisition paths. The examples above show the target identity format; an observed User-Agent can be verified with Web Bot Auth once signing is enabled for that request.
+The standardized User-Agent is being rolled out across Content AI acquisition paths. A User-Agent can be copied, so use Web Bot Auth when a signed request is available.
 
-## Web Bot Auth
+### Verifying requests with Web Bot Auth
 
-Crawler requests may be signed using HTTP Message Signatures and Web Bot Auth. Signed requests use the `Signature-Agent` value:
+Crawler requests can be signed using HTTP Message Signatures and Web Bot Auth. Signed requests carry the following `Signature-Agent` value:
 
 ```text
 https://content-ai-crawler.adobe.io
 ```
 
-Verify the signature against the public key directory:
+Verify the signature against Adobe's public key directory:
 
 [https://content-ai-crawler.adobe.io/.well-known/http-message-signatures-directory](https://content-ai-crawler.adobe.io/.well-known/http-message-signatures-directory)
 
-The directory contains public verification keys only. A User-Agent value by itself can be copied and should not be treated as proof of origin.
+The directory contains public verification keys only. It never contains private signing keys.
 
-## Allowing or blocking the crawler
+## Blocking or limiting the crawler
 
-To block the crawler from the entire host, add this to the host's `robots.txt`:
+To block the crawler from an entire host, add this rule to the host's `robots.txt`:
 
 ```text
 User-agent: AdobeAEMContentAI
 Disallow: /
 ```
 
-To exclude only part of a site, use a path-specific `Disallow` rule. You can also use `Crawl-delay` in the same group to request slower crawling.
+To exclude only part of a site, use a path-specific `Disallow` rule. To slow crawling, add a `Crawl-delay` value to the same group.
 
-The crawler follows the matching `AdobeAEMContentAI` group. If no specific group exists, it follows the `*` group.
+The crawler follows the matching `AdobeAEMContentAI` group. If that group is not present, it follows the `*` group.
 
-Allow or block rules still need to be reflected in your WAF or bot-management policy where applicable. A verified bot identity provides recognition, but it does not guarantee access to a website.
+WAF and bot-management products can have separate rules. If you use one, make sure its allow or deny policy matches the access you want. Recognition through Web Bot Auth or User-Agent does not override a website owner's policy.
 
 ## How we crawl
 
-The crawler uses configured entry pages, discovered links, sitemaps, and redirect targets. It checks website crawl policies, paces requests to a host, and observes `429` and `503` `Retry-After` responses with bounded retries. A configurable browser path is available for pages that require JavaScript rendering.
+The crawler starts from URLs configured by an Adobe customer and can discover additional content from page links and sitemaps. It can use either direct HTTP requests or a browser-based path when a page requires JavaScript rendering.
 
-Credentials configured for a customer source are limited to that source and are not forwarded to unrelated redirect origins.
+Before requesting a URL, the crawler checks the applicable host's `robots.txt` policy. Redirect destinations are handled as separate requests and checked again before they are fetched. Customer-specific credentials and other sensitive headers are not forwarded to an unrelated redirect origin.
+
+Requests to the same host are paced using `Crawl-delay` when it is present. If a site responds with `429` or `503` and a valid `Retry-After` header, the crawler waits for the requested cooldown and uses bounded retries instead of continuing immediately. Other hosts are handled independently.
+
+If a site blocks access or repeatedly challenges requests, the crawler respects the resulting response rather than bypassing the control. Website owners can restrict or stop acquisition through `robots.txt`, WAF policy, authentication, or contact with the AEM Content AI team.
 
 ## Contact
 
-For allowlisting, verification, or unexpected crawler traffic, contact [content-ai-team@adobe.com](mailto:content-ai-team@adobe.com). Include the affected domain, timestamps, and relevant access-log entries. Do not send credentials, cookies, tokens, or other sensitive data.
+For allowlisting, verification, or unexpected crawler traffic, contact [content-ai-team@adobe.com](mailto:content-ai-team@adobe.com). Include the affected domain, timestamps, requested URLs, and relevant access-log entries. Do not send credentials, cookies, tokens, or other sensitive data.
