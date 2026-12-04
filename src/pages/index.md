@@ -35,11 +35,24 @@ The directory contains public verification keys only. It never contains private 
 
 ## Blocking or limiting the crawler
 
-To block the crawler from an entire host, add `User-agent: AdobeAEMContentAI` followed by `Disallow: /` to the host's `robots.txt`.
+To block the crawler from an entire host, add this rule to the host's `robots.txt`:
 
-To exclude only part of a site, use a path-specific `Disallow` rule. To slow crawling, add a `Crawl-delay` value to the same group.
+```text
+User-agent: AdobeAEMContentAI
+Disallow: /
+```
+
+To exclude only part of a site and limit its crawl rate, use a path-specific rule:
+
+```text
+User-agent: AdobeAEMContentAI
+Disallow: /private/
+Crawl-delay: 5
+```
 
 The crawler follows the matching `AdobeAEMContentAI` group. If that group is not present, it follows the `*` group.
+
+When the next acquisition run detects an updated `Disallow` rule, the affected URL is no longer requested and its previously ingested content is removed from the Content AI index.
 
 WAF and bot-management products can have separate rules. If you use one, make sure its allow or deny policy matches the access you want. Recognition through Web Bot Auth or User-Agent does not override a website owner's policy.
 
