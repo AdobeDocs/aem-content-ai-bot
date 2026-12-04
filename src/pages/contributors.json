@@ -1,0 +1,22 @@
+{
+  "total": 2,
+  "offset": 0,
+  "limit": 2,
+  "data": [
+    {
+      "page": "/",
+      "avatars": [
+        "https://avatars.githubusercontent.com/u/305715384?v=4"
+      ],
+      "lastUpdated": "12/4/2026"
+    },
+    {
+      "page": "/config",
+      "avatars": [
+        "https://avatars.githubusercontent.com/u/305715384?v=4"
+      ],
+      "lastUpdated": "12/4/2026"
+    }
+  ],
+  ":type": "sheet"
+}
