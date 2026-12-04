@@ -1,14 +1,14 @@
 {
-  "name": "dev-docs-template",
+  "name": "aem-content-ai-bot",
   "version": "1.0.0",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "https://github.com/AdobeDocs/dev-docs-template"
+    "url": "https://github.com/AdobeDocs/aem-content-ai-bot"
   },
   "author": {
-    "name": "Tim Kim",
-    "url": "https://github.com/timkim"
+    "name": "AEM Content AI Team",
+    "url": "https://github.com/AdobeDocs/aem-content-ai-bot"
   },
   "engines": {
     "node": "^24.11.0"
