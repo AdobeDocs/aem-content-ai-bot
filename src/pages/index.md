@@ -37,18 +37,14 @@ The directory contains public verification keys only. It never contains private 
 
 To block the crawler from an entire host, add this rule to the host's `robots.txt`:
 
-```text
-User-agent: AdobeAEMContentAI
-Disallow: /
-```
+User-agent: `AdobeAEMContentAI`\
+Disallow: `/`
 
 To exclude only part of a site and limit its crawl rate, use a path-specific rule:
 
-```text
-User-agent: AdobeAEMContentAI
-Disallow: /private/
-Crawl-delay: 5
-```
+User-agent: `AdobeAEMContentAI`\
+Disallow: `/private/`\
+Crawl-delay: `5`
 
 The crawler follows the matching `AdobeAEMContentAI` group. If that group is not present, it follows the `*` group.
 
