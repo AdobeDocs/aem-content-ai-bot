@@ -5,7 +5,7 @@ description: Information for website owners about the Adobe AEM Content AI crawl
 
 # AEM Content AI Crawler
 
-Adobe Content AI helps customers ingest, structure, index, and retrieve content for search and AI-powered experiences. AEM Content AI Crawler fetches the web content that a customer has configured for this process so Adobe can keep the customer's Content AI source current.
+The AEM Content AI acquisition crawler collects web content that Adobe customers have configured for use with Adobe AEM Content AI. The collected content is used to support customer-specific content indexing, discovery, and search experiences.
 
 The crawler respects site access controls. Verified identity does not override `robots.txt`, authentication, WAF rules, or other restrictions set by the website owner.
 
